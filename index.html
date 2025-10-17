@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Sifat Periodik Unsur</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS untuk tampilan elegan, modern, responsif, biru-putih, dan minimalis */
+
+        :root {
+            --primary-color: #007BFF; /* Biru utama */
+            --secondary-color: #f8f9fa; /* Putih/abu-abu muda */
+            --text-color: #343a40; /* Hitam gelap untuk teks */
+            --border-color: #dee2e6;
+            --correct-color: #28a745; /* Hijau untuk benar */
+            --wrong-color: #dc3545; /* Merah untuk salah */
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* Bayangan lembut */
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow var(--transition-speed);
+        }
+
+        .quiz-container:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Header dan Progress */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .progress-indicator {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* Bagian Soal (Card) */
+        .question-section {
+            min-height: 250px; /* Tinggi minimum agar transisi terlihat lebih baik */
+            position: relative;
+            /* Container untuk transisi halus antar soal */
+        }
+
+        .question-card {
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #ffffff;
+            /* box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); */
+            opacity: 0; /* Mulai tersembunyi untuk transisi */
+            transform: translateX(100%); /* Mulai dari kanan */
+            transition: opacity var(--transition-speed) ease-out, transform var(--transition-speed) ease-out;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .question-card.active {
+            opacity: 1;
+            transform: translateX(0);
+            position: relative;
+        }
+
+        .question-card.prev {
+            transform: translateX(-100%); /* Keluar ke kiri */
+        }
+        
+        .question-card.next {
+            transform: translateX(100%); /* Keluar ke kanan */
+        }
+
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: var(--text-color);
+        }
+
+        /* Opsi Jawaban */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 15px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            font-size: 1rem;
+            font-weight: 400;
+            background-color: #ffffff;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary-color);
+            background-color: #e9f5ff; /* Sentuhan biru muda saat hover */
+        }
+
+        /* Menyembunyikan radio button bawaan */
+        .option-input {
+            display: none;
+        }
+
+        /* Styling ketika opsi dipilih */
+        .option-input:checked + .option-label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            font-weight: 600;
+            box-shadow: 0 3px 8px rgba(0, 123, 255, 0.3);
+        }
+        
+        /* Opsi yang sudah dijawab untuk review */
+        .option-label.answered-correct {
+            background-color: var(--correct-color);
+            color: white;
+            border-color: var(--correct-color);
+            font-weight: 600;
+        }
+
+        .option-label.answered-wrong {
+            background-color: var(--wrong-color);
+            color: white;
+            border-color: var(--wrong-color);
+            font-weight: 600;
+        }
+
+
+        /* Kontrol Navigasi */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color var(--transition-speed), transform 0.1s;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #5a6268;
+            transform: translateY(-1px);
+        }
+
+
+        .btn:disabled {
+            background-color: #adb5bd;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        /* Tombol 'Selesai' di soal terakhir */
+        #next-btn.finish-btn {
+            background-color: var(--correct-color);
+        }
+        
+        #next-btn.finish-btn:hover:not(:disabled) {
+            background-color: #1e7e34;
+        }
+
+
+        /* Tampilan Hasil */
+        .results-container {
+            text-align: center;
+            padding: 40px 20px;
+            display: none; /* Mulai tersembunyi */
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .results-container h2 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--correct-color);
+            margin-bottom: 30px;
+        }
+        
+        .result-message {
+            font-size: 1.2rem;
+            color: var(--text-color);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsif */
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px;
+                border-radius: 0;
+                box-shadow: none;
+                min-height: 100vh;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            #prev-btn {
+                order: 2;
+            }
+            
+            #next-btn {
+                order: 1;
+            }
+
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        
+        <div class="header">
+            <h1>Kuis Sifat Periodik Unsur</h1>
+            <p class="progress-indicator" id="progress-text">Soal 1 dari 10</p>
+        </div>
+
+        <div class="question-section" id="quiz-question-section">
+            </div>
+
+        <div class="controls" id="quiz-controls">
+            <button id="prev-btn" class="btn btn-secondary" disabled>&#9664; Sebelumnya</button>
+            <button id="next-btn" class="btn btn-primary">Selanjutnya &#9654;</button>
+        </div>
+        
+        <div class="results-container" id="results-screen">
+            <h2>🎉 Kuis Selesai! 🎉</h2>
+            <p class="result-message">Skor akhir Anda:</p>
+            <p class="score-display" id="final-score">0 dari 10</p>
+            <button id="restart-btn" class="btn btn-primary" onclick="window.location.reload()">Ulangi Kuis</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Array berisi data soal
+        const questions = [
+            {
+                question: "Dari kiri ke kanan dalam satu periode, jari-jari atom cenderung...",
+                options: ["A. Bertambah", "B. Berkurang", "C. Tetap", "D. Berubah secara acak"],
+                answer: "B. Berkurang"
+            },
+            {
+                question: "Energi ionisasi adalah energi yang diperlukan untuk...",
+                options: ["A. Menangkap satu elektron", "B. Melepaskan satu elektron", "C. Membentuk ion positif", "D. Membentuk ion negatif"],
+                answer: "B. Melepaskan satu elektron"
+            },
+            {
+                question: "Dalam satu golongan dari atas ke bawah, keelektronegatifan cenderung...",
+                options: ["A. Bertambah", "B. Berkurang", "C. Tetap", "D. Meningkat kemudian menurun"],
+                answer: "B. Berkurang"
+            },
+            {
+                question: "Afinitas elektron adalah energi yang dilepaskan ketika atom...",
+                options: ["A. Melepaskan elektron", "B. Mengikat elektron", "C. Berikatan kovalen", "D. Berikatan ion"],
+                answer: "B. Mengikat elektron"
+            },
+            {
+                question: "Unsur yang memiliki energi ionisasi tertinggi biasanya terdapat pada golongan...",
+                options: ["A. Alkali (IA)", "B. Alkali Tanah (IIA)", "C. Halogen (VIIA)", "D. Gas Mulia (VIIIA)"],
+                answer: "D. Gas Mulia (VIIIA)"
+            },
+            {
+                question: "Sifat logam suatu unsur dalam satu periode dari kiri ke kanan cenderung...",
+                options: ["A. Meningkat", "B. Menurun", "C. Tetap", "D. Menjadi nonlogam"],
+                answer: "B. Menurun"
+            },
+            {
+                question: "Sifat periodik unsur yang berlawanan dengan jari-jari atom dalam satu periode adalah...",
+                options: ["A. Sifat keasaman oksida", "B. Afinitas elektron", "C. Jari-jari ion", "D. Semua di atas"],
+                answer: "B. Afinitas elektron"
+            },
+            {
+                question: "Peningkatan nomor atom dari atas ke bawah dalam satu golongan menyebabkan jari-jari atom bertambah karena...",
+                options: ["A. Muatan inti bertambah", "B. Jumlah kulit elektron bertambah", "C. Gaya tarik inti berkurang", "D. Keelektronegatifan menurun"],
+                answer: "B. Jumlah kulit elektron bertambah"
+            },
+            {
+                question: "Unsur yang paling elektropositif terdapat pada sudut...",
+                options: ["A. Kiri atas tabel periodik", "B. Kanan atas tabel periodik", "C. Kiri bawah tabel periodik", "D. Kanan bawah tabel periodik"],
+                answer: "C. Kiri bawah tabel periodik"
+            },
+            {
+                question: "Oksida unsur nonlogam cenderung bersifat...",
+                options: ["A. Basa", "B. Asam", "C. Amfoter", "D. Netral"],
+                answer: "B. Asam"
+            }
+        ];
+
+        // Variabel global untuk state kuis
+        let currentQuestionIndex = 0;
+        // Array untuk menyimpan jawaban pengguna, diinisialisasi dengan null untuk 10 soal
+        const userAnswers = Array(questions.length).fill(null); 
+
+        // DOM elements
+        const progressText = document.getElementById('progress-text');
+        const questionSection = document.getElementById('quiz-question-section');
+        const nextButton = document.getElementById('next-btn');
+        const prevButton = document.getElementById('prev-btn');
+        const controls = document.getElementById('quiz-controls');
+        const resultsScreen = document.getElementById('results-screen');
+        const quizContainer = document.querySelector('.quiz-container');
+
+        /**
+         * Fungsi untuk menampilkan soal saat ini
+         * @param {string} direction - 'next' atau 'prev' untuk transisi
+         */
+        function displayQuestion(direction = 'next') {
+            const questionData = questions[currentQuestionIndex];
+            const isLastQuestion = currentQuestionIndex === questions.length - 1;
+
+            // 1. Update teks progress
+            progressText.textContent = `Soal ${currentQuestionIndex + 1} dari ${questions.length}`;
+
+            // 2. Tentukan kelas transisi untuk soal yang akan keluar
+            const exitingCard = questionSection.querySelector('.question-card.active');
+            if (exitingCard) {
+                exitingCard.classList.remove('active');
+                exitingCard.classList.add(direction === 'next' ? 'prev' : 'next');
+                // Hapus elemen setelah transisi selesai
+                setTimeout(() => {
+                    exitingCard.remove();
+                }, 300); // 300ms sesuai kecepatan transisi CSS
+            }
+            
+            // 3. Buat elemen card soal baru
+            const newCard = document.createElement('div');
+            newCard.classList.add('question-card');
+            // Tentukan posisi awal untuk transisi masuk
+            newCard.classList.add(direction === 'next' ? 'next' : 'prev');
+            
+            let optionsHtml = '';
+            questionData.options.forEach((option, index) => {
+                // Tentukan apakah opsi ini adalah jawaban pengguna sebelumnya
+                const isChecked = userAnswers[currentQuestionIndex] === option;
+                
+                // Tambahkan kelas untuk visualisasi jawaban (jika sudah dijawab)
+                let answeredClass = '';
+                if (isChecked) {
+                    if (option === questionData.answer) {
+                        answeredClass = 'answered-correct';
+                    } else {
+                        answeredClass = 'answered-wrong';
+                    }
+                }
+                
+                optionsHtml += `
+                    <input type="radio" id="q${currentQuestionIndex}-opt${index}" name="question-${currentQuestionIndex}" class="option-input" value="${option}" ${isChecked ? 'checked' : ''}>
+                    <label for="q${currentQuestionIndex}-opt${index}" class="option-label ${answeredClass}">
+                        ${option}
+                    </label>
+                `;
+            });
+
+            newCard.innerHTML = `
+                <p class="question-text">${currentQuestionIndex + 1}. ${questionData.question}</p>
+                <div class="options" onchange="saveAnswer(event)">
+                    ${optionsHtml}
+                </div>
+            `;
+            
+            // 4. Tambahkan card baru ke DOM
+            questionSection.appendChild(newCard);
+            
+            // 5. Paksa reflow sebelum menambahkan kelas 'active' untuk memastikan transisi berjalan
+            void newCard.offsetWidth; 
+            
+            // 6. Tampilkan card baru
+            newCard.classList.remove('prev', 'next');
+            newCard.classList.add('active');
+
+
+            // 7. Update tombol navigasi
+            updateControls(isLastQuestion);
+        }
+
+        /**
+         * Fungsi untuk memperbarui status tombol "Sebelumnya" dan "Selanjutnya"
+         * @param {boolean} isLastQuestion - true jika soal saat ini adalah soal terakhir
+         */
+        function updateControls(isLastQuestion) {
+            // Tombol Sebelumnya
+            prevButton.disabled = currentQuestionIndex === 0;
+
+            // Tombol Selanjutnya / Selesai
+            if (isLastQuestion) {
+                nextButton.textContent = 'Selesai & Lihat Skor';
+                nextButton.classList.add('finish-btn');
+                // Tombol "Selesai" hanya aktif jika soal sudah dijawab
+                nextButton.disabled = userAnswers[currentQuestionIndex] === null;
+            } else {
+                nextButton.textContent = 'Selanjutnya \u25ba';
+                nextButton.classList.remove('finish-btn');
+                // Tombol "Selanjutnya" hanya aktif jika soal sudah dijawab
+                nextButton.disabled = userAnswers[currentQuestionIndex] === null;
+            }
+        }
+        
+        /**
+         * Fungsi untuk menyimpan jawaban pengguna saat opsi dipilih
+         * @param {Event} event - Event dari DOM (onchange)
+         */
+        function saveAnswer(event) {
+            const selectedOption = event.target.value;
+            userAnswers[currentQuestionIndex] = selectedOption;
+            
+            // Tambahkan visualisasi langsung saat memilih
+            const optionsContainer = event.currentTarget;
+            optionsContainer.querySelectorAll('.option-label').forEach(label => {
+                label.classList.remove('answered-correct', 'answered-wrong');
+                if (label.htmlFor === event.target.id) {
+                    if (selectedOption === questions[currentQuestionIndex].answer) {
+                        label.classList.add('answered-correct');
+                    } else {
+                        label.classList.add('answered-wrong');
+                    }
+                }
+            });
+            
+            // Update status tombol (terutama untuk tombol 'Selesai')
+            updateControls(currentQuestionIndex === questions.length - 1);
+        }
+
+        /**
+         * Fungsi untuk menghitung dan menampilkan hasil akhir
+         */
+        function showResults() {
+            let correctCount = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] === questions[i].answer) {
+                    correctCount++;
+                }
+            }
+
+            // Sembunyikan soal dan kontrol
+            questionSection.style.display = 'none';
+            controls.style.display = 'none';
+            document.querySelector('.header').style.display = 'none';
+
+            // Tampilkan hasil
+            document.getElementById('final-score').textContent = `${correctCount} dari ${questions.length}`;
+            resultsScreen.style.display = 'block';
+            
+            // Tampilkan kembali bayangan container jika di mode responsif
+            quizContainer.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.1)';
+        }
+
+        /**
+         * Event Listener untuk tombol "Selanjutnya"
+         */
+        nextButton.addEventListener('click', () => {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion('next');
+            } else if (currentQuestionIndex === questions.length - 1) {
+                // Tombol "Selesai" diklik
+                if (userAnswers[currentQuestionIndex] !== null) {
+                    showResults();
+                }
+            }
+        });
+
+        /**
+         * Event Listener untuk tombol "Sebelumnya"
+         */
+        prevButton.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion('prev');
+            }
+        });
+
+        // Inisialisasi: tampilkan soal pertama saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            displayQuestion();
+        });
+    </script>
+</body>
+</html>
